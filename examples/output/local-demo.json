@@ -1,0 +1,179 @@
+{
+  "tool": "passive-web-audit",
+  "version": "0.1.0",
+  "target": {
+    "input": "http://127.0.0.1:8099",
+    "host": "127.0.0.1",
+    "is_ip": true
+  },
+  "started": "2026-11-30T15:03:02.431380+00:00",
+  "finished": "2026-11-30T15:03:02.434160+00:00",
+  "summary": {
+    "critical": 0,
+    "high": 1,
+    "medium": 4,
+    "low": 6,
+    "info": 2,
+    "pass": 0
+  },
+  "findings": [
+    {
+      "id": "HTTP-REDIR",
+      "title": "Site is served over plain HTTP without redirecting",
+      "severity": "high",
+      "category": "HTTPS and redirects",
+      "evidence": "HTTP GET / returned 200 with no redirect to HTTPS.",
+      "remediation": "Redirect HTTP to HTTPS (301) and enable HSTS."
+    },
+    {
+      "id": "COOKIE-PHPSESSID",
+      "title": "Cookie 'PHPSESSID' missing flags: HttpOnly, SameSite",
+      "severity": "medium",
+      "category": "Cookies",
+      "evidence": "Set-Cookie: PHPSESSID=<redacted>; Path=/",
+      "remediation": "Set `Secure; HttpOnly; SameSite=Lax` (or Strict) on the cookie; HttpOnly is essential for session cookies."
+    },
+    {
+      "id": "METHODS",
+      "title": "Risky methods advertised: DELETE, PUT, TRACE",
+      "severity": "medium",
+      "category": "HTTP methods",
+      "evidence": "Allow: GET, HEAD, OPTIONS, TRACE, PUT, DELETE (advertised only; the methods were NOT invoked).",
+      "remediation": "Disable methods the site does not need, especially TRACE, PUT and DELETE."
+    },
+    {
+      "id": "HDR-CSP",
+      "title": "Content-Security-Policy missing",
+      "severity": "medium",
+      "category": "Security headers",
+      "evidence": "No Content-Security-Policy header.",
+      "remediation": "Define a CSP that limits script and frame sources, e.g. `default-src 'self'`, then tighten per page."
+    },
+    {
+      "id": "HDR-FRAME",
+      "title": "Clickjacking protection missing",
+      "severity": "medium",
+      "category": "Security headers",
+      "evidence": "Neither X-Frame-Options nor CSP frame-ancestors is set.",
+      "remediation": "Send `X-Frame-Options: DENY` (or SAMEORIGIN) or `Content-Security-Policy: frame-ancestors 'none'`."
+    },
+    {
+      "id": "INFO-SERVER",
+      "title": "Server banner reveals software version",
+      "severity": "low",
+      "category": "Information disclosure",
+      "evidence": "Server: Apache/2.4.29 ",
+      "remediation": "Hide the version (e.g. `server_tokens off` in nginx, `ServerTokens Prod` in Apache)."
+    },
+    {
+      "id": "INFO-X-POWERED-BY",
+      "title": "X-Powered-By header discloses technology",
+      "severity": "low",
+      "category": "Information disclosure",
+      "evidence": "X-Powered-By: PHP/7.2.1",
+      "remediation": "Remove the X-Powered-By header at the application or proxy layer."
+    },
+    {
+      "id": "ROBOTS",
+      "title": "robots.txt lists sensitive-looking paths",
+      "severity": "low",
+      "category": "Public metadata files",
+      "evidence": "2 Disallow rules; sensitive-looking: /admin/, /backup/. (Paths were not visited.)",
+      "remediation": "robots.txt is public and not access control. Protect these paths with authentication; avoid advertising them."
+    },
+    {
+      "id": "SECTXT",
+      "title": "security.txt missing",
+      "severity": "low",
+      "category": "Public metadata files",
+      "evidence": "GET /.well-known/security.txt -> 404",
+      "remediation": "Publish /.well-known/security.txt (RFC 9116) with Contact and Expires fields so researchers can report issues."
+    },
+    {
+      "id": "HDR-REF",
+      "title": "Referrer-Policy missing",
+      "severity": "low",
+      "category": "Security headers",
+      "evidence": "No Referrer-Policy header.",
+      "remediation": "Send `Referrer-Policy: strict-origin-when-cross-origin` (or stricter)."
+    },
+    {
+      "id": "HDR-XCTO",
+      "title": "X-Content-Type-Options missing",
+      "severity": "low",
+      "category": "Security headers",
+      "evidence": "Header absent or not `nosniff`.",
+      "remediation": "Send `X-Content-Type-Options: nosniff`."
+    },
+    {
+      "id": "SITEMAP",
+      "title": "sitemap.xml not present",
+      "severity": "info",
+      "category": "Public metadata files",
+      "evidence": "GET /sitemap.xml -> 404",
+      "remediation": ""
+    },
+    {
+      "id": "HDR-PERM",
+      "title": "Permissions-Policy missing",
+      "severity": "info",
+      "category": "Security headers",
+      "evidence": "No Permissions-Policy header.",
+      "remediation": "Restrict powerful browser features, e.g. `Permissions-Policy: camera=(), microphone=(), geolocation=()`."
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8099/",
+      "status": 200,
+      "note": ""
+    },
+    {
+      "method": "OPTIONS",
+      "url": "http://127.0.0.1:8099/",
+      "status": 200,
+      "note": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8099/robots.txt",
+      "status": 200,
+      "note": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8099/sitemap.xml",
+      "status": 404,
+      "note": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8099/.well-known/security.txt",
+      "status": 404,
+      "note": ""
+    }
+  ],
+  "notes": [
+    "HTTPS was not probed because a custom http:// port was given.",
+    "Target is an IP address: certificate hostname checks and virtual-host content may differ from the real domain. Prefer scanning the hostname."
+  ],
+  "tested": [
+    "Security response headers on the landing page (HSTS, CSP, framing, nosniff, Referrer-Policy, Permissions-Policy, CORS)",
+    "HTTPS availability and HTTP to HTTPS redirect behaviour",
+    "TLS protocol version, cipher, certificate validity, hostname match and expiry (ordinary handshakes only)",
+    "Whether deprecated TLS 1.0/1.1 handshakes are accepted (handshake only, no data sent)",
+    "Cookie flags on the landing page response (Secure, HttpOnly, SameSite)",
+    "Information disclosure in response headers and banners",
+    "robots.txt, sitemap.xml and /.well-known/security.txt (read, not crawled)",
+    "HTTP methods the server advertises via OPTIONS (advertised methods are never invoked)"
+  ],
+  "not_tested": [
+    "Application logic, authentication, authorisation and session handling",
+    "Injection flaws (SQL, XSS, command, etc.): no payloads are ever sent",
+    "Forms, APIs behind login, or any state-changing request (POST/PUT/DELETE are impossible in this tool)",
+    "Directory or file discovery, brute forcing, fuzzing, port scanning",
+    "Software vulnerabilities in specific versions (versions are reported, not exploited or probed)",
+    "Anything beyond the site root and four standard public files"
+  ]
+}
