@@ -7,8 +7,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from . import __version__, checks
-from .client import PassiveClient, RequestLogEntry, Response
+from . import checks
+from .client import PassiveClient, RequestLogEntry
 from .findings import RANK, Finding
 from .target import Target, origin
 from .tls import TlsInfo, inspect_tls
@@ -72,13 +72,14 @@ def scan(target: Target, client: Optional[PassiveClient] = None, timeout: float 
 
     main = https_resp or http_resp
     main_is_https = https_resp is not None
+    main_base = https_base if main_is_https else http_base
     tls_info = None
-    if https_base:
+    if target.https_port is not None:
         tls_info = inspect_tls(host, target.https_port, timeout=client.timeout)
         findings += checks.check_tls(tls_info, target.is_ip)
 
-    if main is not None:
-        base = https_base if main_is_https else http_base
+    if main is not None and main_base is not None:
+        base = main_base
         findings += checks.check_security_headers(main, main_is_https)
         findings += checks.check_disclosure(main)
         findings += checks.check_cookies(main, main_is_https)

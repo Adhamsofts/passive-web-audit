@@ -117,6 +117,9 @@ class PassiveClient:
         if wait > 0:
             time.sleep(wait)
         parts = urlsplit(url)
+        host = parts.hostname
+        if not host:
+            raise ValueError(f"URL has no host: {url!r}")
         path = parts.path or "/"
         if parts.query:
             path += "?" + parts.query
@@ -130,9 +133,9 @@ class PassiveClient:
                     ctx.check_hostname = False
                     ctx.verify_mode = ssl.CERT_NONE
                 conn: http.client.HTTPConnection = http.client.HTTPSConnection(
-                    parts.hostname, parts.port, timeout=self.timeout, context=ctx)
+                    host, parts.port, timeout=self.timeout, context=ctx)
             else:
-                conn = http.client.HTTPConnection(parts.hostname, parts.port, timeout=self.timeout)
+                conn = http.client.HTTPConnection(host, parts.port, timeout=self.timeout)
             try:
                 conn.request(method, path, headers={
                     "User-Agent": USER_AGENT, "Accept": "*/*", "Connection": "close"})
