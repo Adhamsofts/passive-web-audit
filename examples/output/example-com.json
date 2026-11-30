@@ -1,0 +1,222 @@
+{
+  "tool": "passive-web-audit",
+  "version": "0.1.0",
+  "target": {
+    "input": "example.com",
+    "host": "example.com",
+    "is_ip": false
+  },
+  "started": "2026-11-30T15:03:02.482705+00:00",
+  "finished": "2026-11-30T15:03:05.189096+00:00",
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 5,
+    "low": 3,
+    "info": 6,
+    "pass": 4
+  },
+  "findings": [
+    {
+      "id": "HTTP-REDIR",
+      "title": "Site is served over plain HTTP without redirecting",
+      "severity": "medium",
+      "category": "HTTPS and redirects",
+      "evidence": "HTTP GET / returned 200 with no redirect to HTTPS.",
+      "remediation": "Redirect HTTP to HTTPS (301) and enable HSTS."
+    },
+    {
+      "id": "HDR-CSP",
+      "title": "Content-Security-Policy missing",
+      "severity": "medium",
+      "category": "Security headers",
+      "evidence": "No Content-Security-Policy header.",
+      "remediation": "Define a CSP that limits script and frame sources, e.g. `default-src 'self'`, then tighten per page."
+    },
+    {
+      "id": "HDR-FRAME",
+      "title": "Clickjacking protection missing",
+      "severity": "medium",
+      "category": "Security headers",
+      "evidence": "Neither X-Frame-Options nor CSP frame-ancestors is set.",
+      "remediation": "Send `X-Frame-Options: DENY` (or SAMEORIGIN) or `Content-Security-Policy: frame-ancestors 'none'`."
+    },
+    {
+      "id": "HDR-HSTS",
+      "title": "HSTS header missing",
+      "severity": "medium",
+      "category": "Security headers",
+      "evidence": "No Strict-Transport-Security header.",
+      "remediation": "Send `Strict-Transport-Security: max-age=31536000; includeSubDomains` on all HTTPS responses."
+    },
+    {
+      "id": "TLS-LEGACY",
+      "title": "Server still accepts deprecated TLS versions",
+      "severity": "medium",
+      "category": "TLS and certificate",
+      "evidence": "Handshake succeeded with: TLSv1.0, TLSv1.1",
+      "remediation": "Set the minimum protocol to TLS 1.2."
+    },
+    {
+      "id": "SECTXT",
+      "title": "security.txt missing",
+      "severity": "low",
+      "category": "Public metadata files",
+      "evidence": "GET /.well-known/security.txt -> 404",
+      "remediation": "Publish /.well-known/security.txt (RFC 9116) with Contact and Expires fields so researchers can report issues."
+    },
+    {
+      "id": "HDR-REF",
+      "title": "Referrer-Policy missing",
+      "severity": "low",
+      "category": "Security headers",
+      "evidence": "No Referrer-Policy header.",
+      "remediation": "Send `Referrer-Policy: strict-origin-when-cross-origin` (or stricter)."
+    },
+    {
+      "id": "HDR-XCTO",
+      "title": "X-Content-Type-Options missing",
+      "severity": "low",
+      "category": "Security headers",
+      "evidence": "Header absent or not `nosniff`.",
+      "remediation": "Send `X-Content-Type-Options: nosniff`."
+    },
+    {
+      "id": "COOKIE-NONE",
+      "title": "No cookies set on the landing page",
+      "severity": "info",
+      "category": "Cookies",
+      "evidence": "No Set-Cookie header on the root response.",
+      "remediation": ""
+    },
+    {
+      "id": "METHODS",
+      "title": "Server did not advertise methods",
+      "severity": "info",
+      "category": "HTTP methods",
+      "evidence": "OPTIONS / returned 405 with no Allow header.",
+      "remediation": ""
+    },
+    {
+      "id": "INFO-SERVER",
+      "title": "Server banner reveals software name",
+      "severity": "info",
+      "category": "Information disclosure",
+      "evidence": "Server: cloudflare",
+      "remediation": "Optional: remove or genericise the Server header."
+    },
+    {
+      "id": "ROBOTS",
+      "title": "robots.txt not present",
+      "severity": "info",
+      "category": "Public metadata files",
+      "evidence": "GET /robots.txt -> 404",
+      "remediation": ""
+    },
+    {
+      "id": "SITEMAP",
+      "title": "sitemap.xml not present",
+      "severity": "info",
+      "category": "Public metadata files",
+      "evidence": "GET /sitemap.xml -> 404",
+      "remediation": ""
+    },
+    {
+      "id": "HDR-PERM",
+      "title": "Permissions-Policy missing",
+      "severity": "info",
+      "category": "Security headers",
+      "evidence": "No Permissions-Policy header.",
+      "remediation": "Restrict powerful browser features, e.g. `Permissions-Policy: camera=(), microphone=(), geolocation=()`."
+    },
+    {
+      "id": "HTTPS-AVAIL",
+      "title": "HTTPS available",
+      "severity": "pass",
+      "category": "HTTPS and redirects",
+      "evidence": "HTTPS GET / returned 200.",
+      "remediation": ""
+    },
+    {
+      "id": "TLS-EXPIRY",
+      "title": "Certificate expiry is comfortable",
+      "severity": "pass",
+      "category": "TLS and certificate",
+      "evidence": "Valid until 2027-02-22 (84 days left). Subject: commonName=example.com",
+      "remediation": ""
+    },
+    {
+      "id": "TLS-TRUST",
+      "title": "Certificate chain and hostname valid",
+      "severity": "pass",
+      "category": "TLS and certificate",
+      "evidence": "Issuer: countryName=US, organizationName=SSL Corporation, commonName=Cloudflare TLS Issuing ECC CA 3",
+      "remediation": ""
+    },
+    {
+      "id": "TLS-VERSION",
+      "title": "Negotiated TLSv1.3",
+      "severity": "pass",
+      "category": "TLS and certificate",
+      "evidence": "TLSv1.3, TLS_AES_256_GCM_SHA384 (256 bits)",
+      "remediation": ""
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://example.com/",
+      "status": 200,
+      "note": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://example.com/",
+      "status": 200,
+      "note": ""
+    },
+    {
+      "method": "OPTIONS",
+      "url": "https://example.com/",
+      "status": 405,
+      "note": ""
+    },
+    {
+      "method": "GET",
+      "url": "https://example.com/robots.txt",
+      "status": 404,
+      "note": ""
+    },
+    {
+      "method": "GET",
+      "url": "https://example.com/sitemap.xml",
+      "status": 404,
+      "note": ""
+    },
+    {
+      "method": "GET",
+      "url": "https://example.com/.well-known/security.txt",
+      "status": 404,
+      "note": ""
+    }
+  ],
+  "notes": [],
+  "tested": [
+    "Security response headers on the landing page (HSTS, CSP, framing, nosniff, Referrer-Policy, Permissions-Policy, CORS)",
+    "HTTPS availability and HTTP to HTTPS redirect behaviour",
+    "TLS protocol version, cipher, certificate validity, hostname match and expiry (ordinary handshakes only)",
+    "Whether deprecated TLS 1.0/1.1 handshakes are accepted (handshake only, no data sent)",
+    "Cookie flags on the landing page response (Secure, HttpOnly, SameSite)",
+    "Information disclosure in response headers and banners",
+    "robots.txt, sitemap.xml and /.well-known/security.txt (read, not crawled)",
+    "HTTP methods the server advertises via OPTIONS (advertised methods are never invoked)"
+  ],
+  "not_tested": [
+    "Application logic, authentication, authorisation and session handling",
+    "Injection flaws (SQL, XSS, command, etc.): no payloads are ever sent",
+    "Forms, APIs behind login, or any state-changing request (POST/PUT/DELETE are impossible in this tool)",
+    "Directory or file discovery, brute forcing, fuzzing, port scanning",
+    "Software vulnerabilities in specific versions (versions are reported, not exploited or probed)",
+    "Anything beyond the site root and four standard public files"
+  ]
+}
