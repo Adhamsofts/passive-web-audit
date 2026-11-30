@@ -1,0 +1,50 @@
+passive-web-audit 0.1.0  |  target: example.com
+========================================================================
+critical: 0  high: 0  medium: 5  low: 3  info: 6  pass: 4
+
+[MEDIUM  ] Site is served over plain HTTP without redirecting  (HTTP-REDIR)
+           evidence: HTTP GET / returned 200 with no redirect to HTTPS.
+           fix:      Redirect HTTP to HTTPS (301) and enable HSTS.
+[MEDIUM  ] Content-Security-Policy missing  (HDR-CSP)
+           evidence: No Content-Security-Policy header.
+           fix:      Define a CSP that limits script and frame sources, e.g. `default-src 'self'`, then tighten per page.
+[MEDIUM  ] Clickjacking protection missing  (HDR-FRAME)
+           evidence: Neither X-Frame-Options nor CSP frame-ancestors is set.
+           fix:      Send `X-Frame-Options: DENY` (or SAMEORIGIN) or `Content-Security-Policy: frame-ancestors 'none'`.
+[MEDIUM  ] HSTS header missing  (HDR-HSTS)
+           evidence: No Strict-Transport-Security header.
+           fix:      Send `Strict-Transport-Security: max-age=31536000; includeSubDomains` on all HTTPS responses.
+[MEDIUM  ] Server still accepts deprecated TLS versions  (TLS-LEGACY)
+           evidence: Handshake succeeded with: TLSv1.0, TLSv1.1
+           fix:      Set the minimum protocol to TLS 1.2.
+[LOW     ] security.txt missing  (SECTXT)
+           evidence: GET /.well-known/security.txt -> 404
+           fix:      Publish /.well-known/security.txt (RFC 9116) with Contact and Expires fields so researchers can report issues.
+[LOW     ] Referrer-Policy missing  (HDR-REF)
+           evidence: No Referrer-Policy header.
+           fix:      Send `Referrer-Policy: strict-origin-when-cross-origin` (or stricter).
+[LOW     ] X-Content-Type-Options missing  (HDR-XCTO)
+           evidence: Header absent or not `nosniff`.
+           fix:      Send `X-Content-Type-Options: nosniff`.
+[INFO    ] No cookies set on the landing page  (COOKIE-NONE)
+           evidence: No Set-Cookie header on the root response.
+[INFO    ] Server did not advertise methods  (METHODS)
+           evidence: OPTIONS / returned 405 with no Allow header.
+[INFO    ] Server banner reveals software name  (INFO-SERVER)
+           evidence: Server: cloudflare
+           fix:      Optional: remove or genericise the Server header.
+[INFO    ] robots.txt not present  (ROBOTS)
+           evidence: GET /robots.txt -> 404
+[INFO    ] sitemap.xml not present  (SITEMAP)
+           evidence: GET /sitemap.xml -> 404
+[INFO    ] Permissions-Policy missing  (HDR-PERM)
+           evidence: No Permissions-Policy header.
+           fix:      Restrict powerful browser features, e.g. `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
+
+Passed checks:
+  ok  HTTPS available
+  ok  Certificate expiry is comfortable
+  ok  Certificate chain and hostname valid
+  ok  Negotiated TLSv1.3
+
+6 requests made, all GET/HEAD/OPTIONS on public paths.
