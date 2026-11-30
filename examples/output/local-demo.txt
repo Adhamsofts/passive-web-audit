@@ -1,0 +1,46 @@
+passive-web-audit 0.1.0  |  target: 127.0.0.1
+========================================================================
+critical: 0  high: 1  medium: 4  low: 6  info: 2  pass: 0
+
+[HIGH    ] Site is served over plain HTTP without redirecting  (HTTP-REDIR)
+           evidence: HTTP GET / returned 200 with no redirect to HTTPS.
+           fix:      Redirect HTTP to HTTPS (301) and enable HSTS.
+[MEDIUM  ] Cookie 'PHPSESSID' missing flags: HttpOnly, SameSite  (COOKIE-PHPSESSID)
+           evidence: Set-Cookie: PHPSESSID=<redacted>; Path=/
+           fix:      Set `Secure; HttpOnly; SameSite=Lax` (or Strict) on the cookie; HttpOnly is essential for session cookies.
+[MEDIUM  ] Risky methods advertised: DELETE, PUT, TRACE  (METHODS)
+           evidence: Allow: GET, HEAD, OPTIONS, TRACE, PUT, DELETE (advertised only; the methods were NOT invoked).
+           fix:      Disable methods the site does not need, especially TRACE, PUT and DELETE.
+[MEDIUM  ] Content-Security-Policy missing  (HDR-CSP)
+           evidence: No Content-Security-Policy header.
+           fix:      Define a CSP that limits script and frame sources, e.g. `default-src 'self'`, then tighten per page.
+[MEDIUM  ] Clickjacking protection missing  (HDR-FRAME)
+           evidence: Neither X-Frame-Options nor CSP frame-ancestors is set.
+           fix:      Send `X-Frame-Options: DENY` (or SAMEORIGIN) or `Content-Security-Policy: frame-ancestors 'none'`.
+[LOW     ] Server banner reveals software version  (INFO-SERVER)
+           evidence: Server: Apache/2.4.29 
+           fix:      Hide the version (e.g. `server_tokens off` in nginx, `ServerTokens Prod` in Apache).
+[LOW     ] X-Powered-By header discloses technology  (INFO-X-POWERED-BY)
+           evidence: X-Powered-By: PHP/7.2.1
+           fix:      Remove the X-Powered-By header at the application or proxy layer.
+[LOW     ] robots.txt lists sensitive-looking paths  (ROBOTS)
+           evidence: 2 Disallow rules; sensitive-looking: /admin/, /backup/. (Paths were not visited.)
+           fix:      robots.txt is public and not access control. Protect these paths with authentication; avoid advertising them.
+[LOW     ] security.txt missing  (SECTXT)
+           evidence: GET /.well-known/security.txt -> 404
+           fix:      Publish /.well-known/security.txt (RFC 9116) with Contact and Expires fields so researchers can report issues.
+[LOW     ] Referrer-Policy missing  (HDR-REF)
+           evidence: No Referrer-Policy header.
+           fix:      Send `Referrer-Policy: strict-origin-when-cross-origin` (or stricter).
+[LOW     ] X-Content-Type-Options missing  (HDR-XCTO)
+           evidence: Header absent or not `nosniff`.
+           fix:      Send `X-Content-Type-Options: nosniff`.
+[INFO    ] sitemap.xml not present  (SITEMAP)
+           evidence: GET /sitemap.xml -> 404
+[INFO    ] Permissions-Policy missing  (HDR-PERM)
+           evidence: No Permissions-Policy header.
+           fix:      Restrict powerful browser features, e.g. `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
+note: HTTPS was not probed because a custom http:// port was given.
+note: Target is an IP address: certificate hostname checks and virtual-host content may differ from the real domain. Prefer scanning the hostname.
+
+5 requests made, all GET/HEAD/OPTIONS on public paths.
