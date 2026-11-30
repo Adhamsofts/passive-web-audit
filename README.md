@@ -4,6 +4,10 @@ A strictly **passive** web security posture checker. Give it a URL or an IP addr
 
 Pure Python standard library. No dependencies. Python 3.9+.
 
+![Terminal output of a real run](docs/demo.png)
+
+A real scan of the bundled deliberately weak demo server (`examples/demo_server.py`), first lines of the console report.
+
 > ## Legal note: read before use
 > This tool is passive: it only makes ordinary `GET`, `HEAD` and `OPTIONS` requests to a site's root and a few standard public files, and performs TLS handshakes. It sends no payloads, fuzzing, form submissions, logins or brute force.
 > **Even passive scanning must only be done against sites you own or have explicit written permission to assess.** You are responsible for how you use it. The CLI refuses to run unless you pass `--authorized` to confirm this. The software is provided as is, without warranty (see LICENSE).
