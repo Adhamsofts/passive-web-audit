@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from passive_audit.client import PassiveClient
-from passive_audit.report import to_console, to_dict, to_json, to_markdown
+from passive_audit.report import to_console, to_json, to_markdown
 from passive_audit.scanner import scan
 from passive_audit.target import parse_target
 from tests import helpers
